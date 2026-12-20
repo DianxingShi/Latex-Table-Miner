@@ -1,0 +1,4 @@
+requests>=2.32,<3
+PyMuPDF>=1.25,<1.27
+Pillow>=10,<14
+pywebview>=6.1,<7

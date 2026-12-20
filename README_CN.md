@@ -1,75 +1,102 @@
-<div align="center">
+# LaTeX Table Miner
 
-# Latex Table Miner
+[English](README.md) · 简体中文
 
-[English](README.md) | [简体中文](README_CN.md)
+从 arXiv 论文或本地 LaTeX 项目中挑出需要的表格，直接复制表格源码、独立文档或宏包声明。程序在本地解析 TeX 源码，先展示候选表格，只编译你勾选的部分。**默认无需 API Key。**
 
-</div>
-<div align="center"><img src="assets/LatexTableMiner.png" /></div> 
+[**下载 Windows x64 版**](https://github.com/DianxingShi/Latex-Table-Miner/releases/latest/download/LatexTableMiner.exe) · [更新说明](https://github.com/DianxingShi/Latex-Table-Miner/releases/latest) · [从源码运行](#从源码运行) · [测试报告](BENCHMARKS.md)
 
-**Latex Table Miner** 是一个强大的 Latex 表格提取与管理工具，旨在帮助研究人员和开发者高效地从论文中提取、管理和复用 Latex 表格。
+![BERT 论文的 8 张候选表格，已勾选第 2 张和第 6 张，缩略图旁显示 PDF 页码](assets/picker.png)
 
-![GitHub stars](https://img.shields.io/github/stars/DianxingShi/Latex-Table-Miner?style=social)
+## 用 BERT 论文试一次
 
-## 📦 功能介绍
+1. 打开 **LatexTableMiner.exe**。Windows 单文件版已包含 Tectonic，需要系统安装 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。首次编译时可能会联网补齐宏包和字体。
+2. 粘贴 `https://arxiv.org/abs/1810.04805`，也可以直接输入 `1810.04805`，点击「预览选表」。要提取指定版本，保留版本后缀即可，例如 `1706.03762v7`。
+3. 勾选 **Table 02** 和 **Table 06**，点击「提取所选」。资料库会新增 SQuAD 实验结果和模型规模消融实验两张表，其余六张不会编译或入库。
+4. 打开任意一条记录，切换到「独立文档」「原始片段」或「宏包」，点击「复制」。
 
-本工具提供以下核心功能：
+处理本地项目时，点击「本地 .tex」并选择主文件。程序会跟随 `\input`、`\include` 等引用读取子文件。把同名 PDF 放在主文件旁，选表时还可以看到原文截图。
 
-- **arXiv 提取**：直接从 arXiv 论文链接中提取表格源码。
-- **本地提取**：支持从本地 Latex 文件中提取表格。
-- **管理系统**：提供便捷的表格管理界面，方便查看和整理历史提取记录。
-- **备注功能**：支持对提取的表格添加备注，方便后续检索。
-- **源码与依赖复制**：一键复制表格的 Latex 源码及所需的宏包依赖。
+> [!TIP]
+> 「速览」出现后就能勾选，无需等待 PDF 下载。匹配到原文后，卡片会换成截图并标出页码。卡片编号按源码出现顺序排列，可能与论文印刷版的表号不同。
 
-## 📖 使用说明
+## 选择要复制的内容
 
-1.  **可执行文件**：下载 `LTMiner.exe` 之后点击打开，选择默认存储文件夹并设置好 API 后即可使用。
-2.  **源码运行**：下载 `main.py` 及 `tectonic.exe`，安装 `main.py` 所需的依赖包。然后在 bash 中输入 `python main.py` 启动，按上述流程操作即可使用。
+| 标签页 | 适合的用途 |
+| --- | --- |
+| **独立文档** | 单独编译这张表。生成的 TeX 文件包含推断出的宏包和表格用到的宏定义。 |
+| **原始片段** | 把表格放进已有的 LaTeX 项目。开启「隐藏数值」后，这里显示处理过的「脱敏片段」。 |
+| **宏包** | 复制生成的 `\usepackage` 声明。粘贴前请检查自己的导言区，避免重复加载或选项冲突。 |
+| **备注** | 记录表格用途、实验设置或关键词，方便下次检索。 |
 
-## ⚙️ 基本原理
+![检查器中显示 SQuAD 表格预览和可复制的独立 TeX 文档](assets/detail.png)
 
-本工具采用多阶段处理流程以确保提取的准确性：
+点击预览图放大，再次点击可切换原始尺寸和适应宽度。遇到空白单元格时，点击「展开表注」查看作者的说明。匹配到 arXiv 原文后，可以点击页码直接打开对应页面。
 
-1.  **LLM 提取**：利用大语言模型（LLM）初步识别并提取潜在的表格片段。
-2.  **正则定位**：使用正则表达式精确通过上下文定位表格在源码中的位置。
-3.  **正则 Fix**：通过预设的正则规则修复常见的格式错误。
-4.  **LLM Fix**：对于复杂的编译错误，再次调用 LLM 进行智能修复。
+## 在资料库里按样式找表格
 
-## ⚠️ 注意事项与已知问题（Todo List）
+用论文编号、表注、标签或备注搜索，然后点击资料库旁的 **纯净预览**，就能只看编号和表格。滚轮上下浏览，悬停平滑放大，点击缩略图或放大框直接进入对应详情。按 **Esc** 退出，再次打开相同结果时会恢复浏览位置。
 
-由于 Latex 表格的多样性和复杂性，请注意以下几点：
+![纯净预览中，鼠标悬停的表格在其他缩略图上方放大](assets/gallery-hover.png)
 
-- [ ] **提取成功率**：Latex 表格结构复杂，且环境依赖繁多，因此**不保证每次都能 100% 提取成功**。
-- [ ] **渲染显示**：对于一些尺寸较大的表格，预览界面可能无法完全显示（显示不全），但这通常**不影响源码的正确性**。请尝试将源码复制到您的 Latex 编辑器（如 Overleaf）中编译，通常可以正常显示完整的表格。
-- [ ] **处理速度**：提取流程可能较慢，特别是当初次提取的源码编译失败，触发 AutoFix 或 LLM Fix 时。界面正下方设有**进度条**，请耐心等待。
+浏览资料库只读取本地记录。虚线框表示图片缺失，程序根据保存的代码绘制了速览。浏览时不会重新下载论文、编译表格或调用 AI。
 
-## � 安装设置 (重要)
+## 保留版式，隐藏数值
 
-请自行下载 `tectonic.exe` 并将其拖放到 `main.py` 同一路径下。
+提取前开启 **隐藏数值**，在「偏好设置」里选择用短横线或空格替换数值。程序能识别 `94.2%`、`1.5 GB`、`97m 45s` 和 `91.4 ± 0.3` 等写法，保留 `Qwen2.5-7B`、`GSM8K` 等名称。结果页会显示实际替换的单元格数。
 
-[下载 Tectonic v0.15.0](https://github.com/tectonic-typesetting/tectonic/releases/tag/tectonic%400.15.0)
+> [!IMPORTANT]
+> 选表弹窗展示原文，隐藏数值作用于提取后保存的片段和编译预览。表注、表头、混合文本、自定义宏和复杂公式中仍可能有数字。分享敏感内容前请人工复核。已有记录不会被自动改写。
 
-## �📝 使用者要求
+## 数据保存和网络请求
 
-为了更好地使用本工具，使用者需要具备一定的 **Latex 基础**。
+- **解析与编译**都在本地进行。支持多文件项目、跨栏表、旋转表、长表和嵌套网格。Tectonic 在临时目录中以 `--untrusted` 模式运行。提取原始代码需要论文公开 TeX 源码，只有 PDF 时无法还原原始 TeX。
+- **资料库**默认保存在用户主目录下的 `LT Miner`。升级后，在「偏好设置」里选回包含 `library.db` 和 `images` 的文件夹即可继续使用旧资料库。新版配置位于 `~/.ltminer/app_config.json`，首次运行时可读取旧配置。
+- **AI 辅助修复**默认关闭。手动开启后，仅当本地修复失败时，才会向所选服务发送该表的独立文档和错误摘要，每张失败的表最多请求一次。程序只采纳经过筛选的定义，并重新编译验证。新输入的密钥只保留在当前会话中。
 
-*   为了保证编译的普适性，我们在提取的源码中默认包含了许多常见的依赖项。
-*   在复制使用时，建议您具备分辨能力，根据实际需求筛选出重要的组成部分，避免引入不必要的宏包冲突。
+## 如何判断预览结果
 
-## 🤝 贡献与反馈
+| 显示内容 | 含义和处理方式 |
+| --- | --- |
+| **仅编译表格主体** | 外层包装命令或相邻插图影响了编译。可对照原始片段检查子表是否齐全。 |
+| **原文 PDF 截图** | LaTeX 未编译通过。仍可查看原文截图，展开错误详情定位问题。隐藏数值时禁用此回退。 |
+| **仅保存源码** | 没有可用的预览图，源码和错误信息仍会保留。请检查外部图片、本地样式文件和自定义宏。 |
+| 引用位置出现问号 | 独立文档可能缺少参考文献。放回自己的项目后，请补齐文献和交叉引用。 |
 
-- **Issue**：如果您在使用过程中遇到任何问题，欢迎提交 Issue 反馈。
-- **Pull Request**：欢迎各路高手提交 Branch，共同优化本项目。
+在 [15 篇论文的回归测试](BENCHMARKS.md)中，关闭 AI 后，**245 张候选表中有 244 张在本地编译成功**。另 1 张依赖外部图片，普通模式下显示原文截图。这个结果衡量已发现表格的编译情况，无法说明是否有漏表，也不代表已逐格核准数据。
 
-## 🚫 版权声明
+## 从源码运行
 
-- **严禁商用**：本项目仅供学习和学术交流使用，**严禁用于商业用途或倒卖**。
-- **作者链接**：软件内包含指向本人 GitHub 主页的超链接，欢迎关注。
+已在 Windows x64 和 Python 3.12 环境下测试。仓库包含 `tectonic.exe`，也可以用环境变量 `LTM_TECTONIC` 指定其他可执行文件的绝对路径。
 
-## 🌟 Star Trend
+```powershell
+git clone --depth 1 https://github.com/DianxingShi/Latex-Table-Miner.git
+Set-Location Latex-Table-Miner
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+```
 
-如果这个工具帮到了你，请给我一个 Star ⭐，这对我是很大的鼓励！
+<details>
+<summary>打包 Windows 程序并运行测试</summary>
 
-## Star History
+保留仓库根目录下的 `tectonic.exe`。打包完成后，程序位于 `dist\LatexTableMiner.exe`。
 
-[![Star History Chart](https://api.star-history.com/svg?repos=DianxingShi/Latex-Table-Miner&type=date&legend=top-left)](https://www.star-history.com/#DianxingShi/Latex-Table-Miner&type=date&legend=top-left)
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install pyinstaller pytest
+python -m pytest -q
+.\build.ps1
+```
+
+Chrome 界面测试、Tectonic 编译测试及性能复测步骤见 [BENCHMARKS.md](BENCHMARKS.md)。
+
+</details>
+
+## 反馈与使用范围
+
+提交 [Issue](https://github.com/DianxingShi/Latex-Table-Miner/issues) 时，请附上 arXiv 编号及版本、表号、是否开启隐藏数值和错误信息。私有项目请提供移除敏感内容后的最小示例。
+
+本项目仅供学习和学术交流，**严禁商用或倒卖**。作者 [DianxingShi](https://github.com/DianxingShi)。
+
+[查看 Star 历史](https://www.star-history.com/#DianxingShi/Latex-Table-Miner&type=date&legend=top-left)

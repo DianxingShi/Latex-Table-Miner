@@ -1,0 +1,13 @@
+.venv/
+.env312/
+.scratch/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.spec
+app_config.json
+library.db*
+images/

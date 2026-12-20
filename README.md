@@ -1,77 +1,102 @@
-<div align="center">
+# LaTeX Table Miner
 
-# Latex Table Miner
+English · [简体中文](README_CN.md)
 
-[English](README.md) | [简体中文](README_CN.md)
+Pick a table from an arXiv paper or a local LaTeX project and copy the code that produced it. Table Miner reads the TeX source locally, previews the candidates, and compiles only the tables you select. **No API key is required.**
 
-</div>
-<div align="center"><img src="assets/LatexTableMiner.png" /></div> 
+[**Download for Windows x64**](https://github.com/DianxingShi/Latex-Table-Miner/releases/latest/download/LatexTableMiner.exe) · [Release notes](https://github.com/DianxingShi/Latex-Table-Miner/releases/latest) · [Run from source](#run-from-source) · [Benchmarks](BENCHMARKS.md)
 
-**Latex Table Miner** is a powerful tool for extracting and managing LaTeX tables, designed to help researchers and developers efficiently extract, organize, and reuse tables from academic papers.
+![Two of eight BERT tables selected for extraction, with thumbnails from the paper and PDF page numbers](assets/picker-en.png)
 
-![GitHub stars](https://img.shields.io/github/stars/DianxingShi/Latex-Table-Miner?style=social)
+## Try it with BERT
 
-## 📦 Features
+1. Open **LatexTableMiner.exe**. The Windows build includes Tectonic. It uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and may download missing TeX packages or fonts on first use. Choose **EN** in the upper right for English.
+2. Paste `https://arxiv.org/abs/1810.04805` or enter `1810.04805`, then choose **Preview tables**. To work with a particular revision, include its version suffix, as in `1706.03762v7`.
+3. Check **Table 02** and **Table 06**, then choose **Extract selected**. This gives you the SQuAD results and the model-size ablation. The other six tables stay out of your library.
+4. Open a saved table, select **Document**, **Source** or **Packages**, and click **Copy**.
 
-This tool provides the following core functionalities:
+For a local project, choose **Local .tex** and open the main file. Table Miner follows common inputs such as `\input` and `\include`. If a PDF with the same name is beside the main file, the picker can use it for page previews.
 
-- **arXiv Extraction**: Extract table source code directly from arXiv paper links.
-- **Local Extraction**: Support extracting tables from local LaTeX files.
-- **Management System**: A convenient interface to view and organize your extraction history.
-- **Notes & Remarks**: Add custom notes to extracted tables for easy retrieval later.
-- **Source & Dependency Copying**: One-click copying of the table's LaTeX source code and necessary package dependencies.
+> [!TIP]
+> You can select a table as soon as its sketch appears. A PDF page number means the sketch has been replaced by a crop from the paper. Cards follow source order, which can differ from the printed table numbers.
 
-## 📖 Usage Instructions
+## Copy the part you need
 
-1.  **Executable**: Download `LTMiner.exe`, open it, select a default storage folder, and set the API to start using it.
-2.  **Source Code**: Download `main.py` and `tectonic.exe`, and install the required dependencies for `main.py`. Then enter `python main.py` in bash to start. Follow the same steps as above to use.
+| Inspector tab | What you get |
+| --- | --- |
+| **Document** | A complete TeX file with inferred packages and the macro definitions used by the table. Start here to compile the table on its own. |
+| **Source** | The table fragment for an existing project. For a masked extraction, **Masked source** contains the processed body. |
+| **Packages** | The generated `\usepackage` lines. Check your project's preamble for duplicates or conflicting options. |
+| **Notes** | A searchable note stored with the table. |
 
-## ⚙️ How It Works (Core Principles)
+![Inspector showing the rendered SQuAD table alongside its generated LaTeX document](assets/detail-en.png)
 
-We use a multi-stage process to ensure accurate extraction:
+Click a preview to enlarge it, then click the image to switch between fit-to-width and actual size. Use **Full caption** to check what blank cells mean. For matched arXiv tables, the page link opens the paper at the relevant page.
 
-1.  **LLM Extraction**: Utilize Large Language Models (LLM) to initially identify and extract potential table fragments.
-2.  **Regex Positioning**: Use regular expressions to precisely locate the table within the source code based on context.
-3.  **Regex Fix**: Apply predefined regex rules to fix common formatting errors.
-4.  **LLM Fix**: For complex compilation errors, call the LLM again for intelligent repair.
+## Find a saved table by sight
 
-## ⚠️ Notes & Known Issues (Todo List)
+Search by paper ID, caption, label or note, then click **Gallery** beside the library count. Scroll through the results, hover to enlarge a table, and click to jump to its inspector. Press **Esc** to return without selecting. The gallery remembers your place in the same results.
 
-Due to the diversity and complexity of LaTeX tables, please note the following:
+![A table expanding over the gallery without moving neighboring previews](assets/gallery-hover.png)
 
-- [ ] **Success Rate**: LaTeX table structures can be intricate and environment dependencies complex, so **100% extraction success is not guaranteed**.
-- [ ] **Rendering Display**: Some large tables may not display completely in the preview interface (cropped), but this usually **does not affect the correctness of the source code**. Please try copying the source code to your LaTeX editor (Wait, e.g., Overleaf) to compile and view the complete table.
-- [ ] **Processing Speed**: The extraction process may be slow, especially if the initial extraction fails to compile and triggers AutoFix or LLM Fix. Please check the **progress bar** at the bottom of the interface and be patient.
+The gallery reads saved images locally. A dashed frame indicates a sketch drawn from the saved code. Browsing does not download papers, run TeX or call a model.
 
-## 🔧 Setup (Important)
+## Reuse a layout without its scores
 
-Please download `tectonic.exe` and place it in the same directory as `main.py`.
+Turn on **Mask numbers** before extraction. The app replaces recognized numerical cells with a dash or a space and reports how many cells changed. It recognizes values such as `94.2%`, `1.5 GB`, `97m 45s` and `91.4 ± 0.3`. Labels such as `Qwen2.5-7B` and `GSM8K` stay readable.
 
-[Download Tectonic v0.15.0](https://github.com/tectonic-typesetting/tectonic/releases/tag/tectonic%400.15.0)
+> [!IMPORTANT]
+> The picker shows the original paper. Masking applies to the saved fragment and its rendered preview. Captions, headers, mixed text, custom macros and complex formulas may still contain numbers. Review sensitive material before sharing. Existing entries are left unchanged.
 
-## 📝 User Requirements
+## What runs locally
 
-To better use this tool, users should have some **basic knowledge of LaTeX**.
+- **Extraction and rendering.** The parser finds tables in TeX source, including multi-file projects, rotated tables, long tables and nested grids. Tectonic runs in temporary directories with `--untrusted`. A PDF alone cannot supply the original TeX.
+- **Library.** Tables, previews and notes live in `~/LT Miner` by default. To reopen an older library, select the folder containing `library.db` and `images` in **Settings**. Preferences are in `~/.ltminer/app_config.json`. The app can read a legacy configuration on first use.
+- **Optional AI repair.** This starts off. If you enable it and local repairs fail, the app can send the selected table's generated document and an error excerpt to your provider once per failed table. It accepts filtered definitions and recompiles before using them. Newly entered API keys stay in memory for the session.
 
-*   To ensure compilation universality, we include many common dependencies in the extracted source code by default.
-*   When copying for use, please exercise judgment and discern which parts are essential components to avoid unnecessary package conflicts.
+## When a preview looks different
 
-## 🤝 Contribution & Feedback
+| What you see | What to check |
+| --- | --- |
+| **Grid only** | An outer wrapper or adjacent figure prevented compilation. Compare the extracted grids with the source. |
+| **Original PDF crop** | TeX compilation failed. You can still inspect the paper image and expand the error details. Masked extractions disable this fallback. |
+| **Source only** | The code and diagnostic were saved without a usable image. Check missing figures, local styles and custom macros. |
+| Question marks in citations | A standalone table may lack the bibliography. Restore the references in your own project. |
 
-- **Issues**: If you encounter any problems, please submit an Issue.
-- **Pull Requests**: Experts are welcome to submit Branches to help optimize this project.
+In a [15-paper regression check](BENCHMARKS.md), **244 of 245 detected candidates compiled locally** with AI disabled. One table needed external images and used a PDF crop. These counts measure rendering of detected tables. They do not establish whether every table was found or every cell matches the original.
 
-## 🚫 Copyright Notice
+## Run from source
 
-- **Strictly No Commercial Use**: This project is for learning and academic exchange only. **Commercial use or reselling is strictly prohibited**.
-- **Author Link**: The software contains hyperlinks pointing to my GitHub homepage. Feel free to follow!
+The tested environment is Windows x64 with Python 3.12. The repository includes `tectonic.exe`. You can also set `LTM_TECTONIC` to an absolute executable path.
 
-## 🌟 Star Trend
+```powershell
+git clone --depth 1 https://github.com/DianxingShi/Latex-Table-Miner.git
+Set-Location Latex-Table-Miner
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+```
 
-If this tool helps you, please give me a **Star** ⭐! It encourages me a lot.
+<details>
+<summary>Build the Windows executable and run tests</summary>
 
-## Star History
+Keep `tectonic.exe` in the repository root. The build script writes `dist\LatexTableMiner.exe`.
 
-## Star History
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install pyinstaller pytest
+python -m pytest -q
+.\build.ps1
+```
 
-[![Star History Chart](https://api.star-history.com/svg?repos=DianxingShi/Latex-Table-Miner&type=date&legend=top-left)](https://www.star-history.com/#DianxingShi/Latex-Table-Miner&type=date&legend=top-left)
+See [BENCHMARKS.md](BENCHMARKS.md) for the optional Chrome and Tectonic tests and the commands for measuring extraction and rendering.
+
+</details>
+
+## Feedback and use
+
+When [reporting a problem](https://github.com/DianxingShi/Latex-Table-Miner/issues), include the arXiv ID and version, table number, masking setting and error message. For private projects, share a minimal example with sensitive content removed.
+
+For learning and academic exchange only. **Commercial use and resale are prohibited.** Author [DianxingShi](https://github.com/DianxingShi).
+
+[Star history](https://www.star-history.com/#DianxingShi/Latex-Table-Miner&type=date&legend=top-left)

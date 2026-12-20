@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; base-uri 'none'; form-action 'none'">
+<title>LaTeX Table Miner</title>
+<style>/* styles */</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <svg viewBox="0 0 38 38" width="35" height="35" aria-hidden="true">
+      <g fill="none" stroke="#bc5939" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 22 15 9 16-9M3 28l15 9 16-9" transform="translate(0 -3)"/>
+        <path fill="#ca6643" stroke="#ca6643" d="M3 12 18 3l16 9-16 9Z"/>
+        <path stroke="#fff8e9" stroke-width="1.5" d="m8.1 9 15.7 9M13 6l16.5 9M10.5 16.5l16-9"/>
+      </g>
+    </svg>
+    Table Miner
+  </div>
+  <button id="new" class="outline"><i data-icon="plus"></i><span data-cn="新建提取" data-en="New extraction"></span><kbd>Ctrl N</kbd></button>
+  <label class="search"><i data-icon="search"></i><input id="query" data-cn="搜索资料库" data-en="Search library" type="search"></label>
+  <div class="liblabel"><span data-cn="资料库" data-en="Library"></span><span id="total"></span>
+    <button id="galleryButton" disabled aria-haspopup="dialog" aria-controls="gallery">
+      <i data-icon="grid"></i><span data-cn="纯净预览" data-en="Gallery"></span>
+    </button>
+  </div>
+  <nav id="library"></nav>
+  <div class="asidefoot">
+    <button id="settings"><i data-icon="settings"></i><span data-cn="偏好设置" data-en="Settings"></span></button>
+    <button id="author"><i data-icon="github"></i>2ManyStars<i data-icon="external"></i></button>
+  </div>
+</aside>
+<main>
+  <header>
+    <button class="icon" id="collapse" data-cn="切换侧栏" data-en="Toggle sidebar"><i data-icon="panel"></i></button>
+    <span id="crumb"></span>
+    <div class="push"></div>
+    <button id="mode"><i data-icon="monitor"></i><span></span></button>
+    <button id="lang" class="outline">EN</button>
+  </header>
+  <section id="home" class="view">
+    <div class="composer">
+      <svg class="paper" viewBox="0 0 254 142" aria-hidden="true">
+        <defs>
+          <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+            <path stroke="#b6684b" stroke-width=".8" d="M0 0v5"/>
+          </pattern>
+        </defs>
+        <g fill="none" stroke="#744731" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+          <g class="sheet">
+            <path fill="#f4e1cd" d="M51 27 130 9l17 15 16 86-90 17Z"/>
+            <path fill="#fffcf3" d="M55 24 125 9l19 14 17 84-87 17Z"/>
+            <path fill="#f0b796" d="m125 9 4 19 15-5"/>
+            <path stroke-width="2.5" d="m69 39 33-7m-32 12 42-9"/>
+            <path stroke-width="1" d="m73 54 52-11m-51 16 45-9m-44 14 54-11M82 95l39-8m-38 13 53-11m-52 16 33-7"/>
+            <path stroke="#c15d38" stroke-width="2" d="m78 74 17-4m-16 10 26-6"/>
+          </g>
+          <g class="gridpaper">
+            <g transform="translate(112 43) rotate(7)">
+              <rect x="-4" y="5" width="84" height="66" rx="4" fill="#dc8b68"/>
+              <rect x="-4" y="5" width="84" height="66" rx="4" fill="url(#hatch)"/>
+              <rect width="84" height="66" rx="4" fill="#fffdf6"/>
+              <path fill="#dd7852" d="M7 9h70v12H7Z"/>
+              <path stroke-width="1.15" d="M7 21v36h70V21M7 33h70M7 45h70M35 9v48M56 9v48"/>
+              <path stroke-width="1.5" d="M13 27h14m-14 12h9m-9 12h13m15-24h8m-8 12h8m-8 12h8m13-24h9m-9 24h6"/>
+              <path stroke="#ca603c" stroke-width="2.4" d="m62 39 3 3 6-7"/>
+            </g>
+          </g>
+          <g stroke="#d06a44" stroke-width="2.4" class="rays">
+            <path d="m165 31 3-14m7 17 11-16m-4 23 15-6m-7 11 9 1"/>
+          </g>
+          <path d="M49 86c-17 13-27-5-15-8s6 25-12 28" stroke-dasharray="3 4" stroke-width="1.25"/>
+          <path d="m25 100-5 7 8 2" stroke-width="1.25"/>
+          <path class="spark" fill="#d56a44" stroke="#ca603c" d="M218 70q1 10 9 11-8 2-9 12-2-10-10-12 9-1 10-11ZM34 40q0 6 5 7-5 1-5 7-1-6-6-7 5-1 6-7Z"/>
+        </g>
+      </svg>
+      <h1 data-cn="从论文中提取表格" data-en="Extract tables from a paper"></h1>
+      <form id="form">
+        <input id="paper" autocomplete="off" spellcheck="false" data-cn="输入 arXiv ID 或粘贴论文链接…" data-en="Enter an arXiv ID or paste a paper link…">
+        <div class="actions">
+          <button type="button" id="import"><i data-icon="clip"></i><span data-cn="本地 .tex" data-en="Local .tex"></span></button>
+          <div class="divider"></div>
+          <label class="toggle"><input type="checkbox" id="mask"><b></b><span data-cn="隐藏数值" data-en="Mask numbers"></span></label>
+          <div class="push"></div>
+          <button class="primary" id="preview" type="submit"><span data-cn="预览选表" data-en="Preview tables"></span><i data-icon="arrow"></i></button>
+        </div>
+      </form>
+      <div id="hint"><span data-cn="试一试" data-en="Try"></span><button id="example">Attention Is All You Need <i data-icon="upRight"></i></button></div>
+      <div id="maskhint" hidden data-cn="选表时显示原文，提取时隐藏数值和时长。请复核表头、混合文本和复杂公式。" data-en="The picker shows the original. Extraction masks numbers and durations. Check headers, mixed text and formulas."></div>
+      <div id="status" hidden role="status"><div class="wheel"></div><span></span><button id="stop" data-cn="取消" data-en="Cancel"></button><div id="bar"></div></div>
+      <div id="error" hidden role="alert"></div>
+    </div>
+  </section>
+  <section id="detail" class="view" hidden>
+    <div class="heading"><div class="grow">
+      <div class="metadata"><div class="byline" id="byline"></div>
+        <button id="originalPage" hidden><span></span><i data-icon="external"></i></button>
+        <button id="expand" aria-controls="title" aria-expanded="false" hidden></button>
+      </div>
+      <h2 id="title"></h2></div>
+      <button class="icon outline" id="prev" data-cn="上一张" data-en="Previous table"><i data-icon="up"></i></button>
+      <button class="icon outline" id="next" data-cn="下一张" data-en="Next table"><i data-icon="down"></i></button>
+      <button class="icon danger" id="trash" data-cn="删除" data-en="Delete"><i data-icon="trash"></i></button>
+    </div>
+    <div class="sheetview"><img id="image" alt=""><button id="zoom" class="outline icon" data-cn="放大" data-en="Zoom"><i data-icon="zoom"></i></button><div id="missing" hidden></div></div>
+    <details id="diagnostic" hidden>
+      <summary data-cn="LaTeX 未编译通过，查看错误详情" data-en="LaTeX compilation failed. Show details"></summary>
+      <pre></pre>
+    </details>
+    <div id="tools">
+      <div id="tabs">
+        <button data-tab="latex_code" data-cn="独立文档" data-en="Document"></button>
+        <button data-tab="original" data-cn="原始片段" data-en="Source"></button>
+        <button data-tab="packages" data-cn="宏包" data-en="Packages"></button>
+        <button data-tab="note" data-cn="备注" data-en="Notes"></button>
+      </div>
+      <div class="push"></div>
+      <button class="outline" id="copy"><i data-icon="copy"></i><span data-cn="复制" data-en="Copy"></span></button>
+      <button class="primary" id="save" hidden data-cn="保存备注" data-en="Save note"></button>
+    </div>
+    <pre id="code"></pre>
+    <textarea hidden id="note" data-cn="为这张表添加备注…" data-en="Add a note…"></textarea>
+  </section>
+</main>
+
+<dialog id="gallery" aria-labelledby="galleryButton">
+  <div id="galleryScroll" tabindex="-1" autofocus><div id="galleryGrid"></div></div>
+  <button id="exitGallery" class="icon close" data-cn="退出纯净预览 (Esc)" data-en="Exit gallery (Esc)"><i data-icon="x"></i></button>
+</dialog>
+<dialog id="picker">
+  <div class="dialogtop">
+    <div class="grow"><h2 data-cn="选择要提取的表格" data-en="Choose tables to extract"></h2><div class="byline" id="summary"></div></div>
+    <button class="icon close" data-cn="关闭" data-en="Close"><i data-icon="x"></i></button>
+  </div>
+  <div class="selectbar">
+    <label><input type="checkbox" id="all"><span data-cn="全选" data-en="Select all"></span></label>
+    <button id="invert" data-cn="反选" data-en="Invert"></button>
+    <div class="push"></div><span id="shotstatus"></span>
+  </div>
+  <div id="cards"></div>
+  <div class="dialogfoot"><span id="selected"></span><div class="push"></div>
+    <button class="close" data-cn="取消" data-en="Cancel"></button>
+    <button class="primary" id="extract"><span data-cn="提取所选" data-en="Extract selected"></span><i data-icon="arrow"></i></button>
+  </div>
+</dialog>
+<dialog id="prefs">
+  <div class="dialogtop"><h2 class="grow" data-cn="偏好设置" data-en="Settings"></h2><button class="icon close" data-cn="关闭" data-en="Close"><i data-icon="x"></i></button></div>
+  <div class="prefsbody">
+    <label data-cn="资料库位置" data-en="Library folder"></label>
+    <button id="folder" class="outline"><i data-icon="folder"></i><span></span><i data-icon="dots"></i></button>
+    <label class="prefrow"><span data-cn="数值替换为" data-en="Mask numbers with"></span><select id="replacement"><option>-</option><option value="SPACE" data-cn="空格" data-en="Space"></option></select></label>
+    <label class="prefrow"><span data-cn="AI 辅助修复" data-en="AI-assisted repair"></span><span class="toggle"><input id="assist" type="checkbox"><b></b></span></label>
+    <p data-cn="默认关闭。开启后，仅当本地编译修复失败时，才向所选服务发送该表的独立文档和错误摘要。密钥仅保留在本次会话中。" data-en="Off by default. If local repairs fail, send only that table’s document and a short error to the provider. New keys are held for this session only."></p>
+    <div id="fields" hidden>
+      <label><span data-cn="服务商" data-en="Provider"></span><select id="provider"><option>OpenAI</option><option>Google</option><option>DeepSeek</option><option>Qwen</option></select></label>
+      <label>API Key<input type="password" id="key" autocomplete="off"></label>
+      <label id="endpoint">Base URL<input id="url"></label>
+      <label><span data-cn="模型" data-en="Model"></span><input id="model"></label>
+    </div>
+    <div id="settingsError" role="alert"></div>
+  </div>
+  <div class="dialogfoot"><button class="close" data-cn="取消" data-en="Cancel"></button><button id="apply" class="primary" data-cn="保存设置" data-en="Save changes"></button></div>
+</dialog>
+<dialog id="confirm">
+  <h2 data-cn="删除这张表格？" data-en="Delete this table?"></h2>
+  <p data-cn="将同时删除此条记录的预览、源码和备注。" data-en="This will also remove its preview, source and notes."></p>
+  <div class="dialogfoot"><button class="close" data-cn="取消" data-en="Cancel"></button><button id="remove" class="primary" data-cn="删除" data-en="Delete"></button></div>
+</dialog>
+<dialog id="viewer"><button class="icon outline close" data-cn="关闭" data-en="Close"><i data-icon="x"></i></button><img alt=""><p></p></dialog>
+<div id="toast" hidden role="status"></div>
+<script>/* gallery */</script>
+<script>/* client */</script>
+</body>
+</html>
